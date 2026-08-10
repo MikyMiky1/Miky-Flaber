@@ -1,0 +1,2328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Flapper - Colorful Edition</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, 
+                #FF6B6B 0%, 
+                #4ECDC4 20%, 
+                #FFD166 40%, 
+                #06D6A0 60%, 
+                #118AB2 80%, 
+                #EF476F 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow-x: hidden;
+            padding: 20px;
+            animation: rainbowBackground 15s ease infinite;
+            background-size: 400% 400%;
+            position: relative;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(255, 255, 255, 0.1) 1px, transparent 1px),
+                radial-gradient(circle at 60% 70%, rgba(255, 255, 255, 0.1) 1px, transparent 1px),
+                radial-gradient(circle at 40% 10%, rgba(255, 255, 255, 0.1) 1px, transparent 1px);
+            background-size: 50px 50px;
+            pointer-events: none;
+            animation: floatBackground 20s linear infinite;
+        }
+
+        @keyframes rainbowBackground {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        @keyframes floatBackground {
+            0% { background-position: 0 0; }
+            100% { background-position: 50px 50px; }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes glow {
+            0%, 100% { box-shadow: 0 0 20px rgba(255, 255, 255, 0.3); }
+            50% { box-shadow: 0 0 40px rgba(255, 255, 255, 0.6); }
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        #game-container {
+            position: relative;
+            width: 360px;
+            height: 540px;
+            box-shadow: 
+                0 20px 40px rgba(0, 0, 0, 0.5),
+                0 0 60px rgba(255, 215, 0, 0.3),
+                inset 0 0 30px rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            overflow: hidden;
+            border: 4px solid;
+            border-image: linear-gradient(45deg, #FF6B6B, #4ECDC4, #FFD166, #06D6A0, #118AB2, #EF476F) 1;
+            animation: glow 3s ease-in-out infinite;
+            background: linear-gradient(45deg, rgba(255,255,255,0.1), rgba(255,255,255,0.05));
+            backdrop-filter: blur(5px);
+        }
+        
+        #game-canvas {
+            background: linear-gradient(to bottom, 
+                #70c5ce 0%, 
+                #8de2ff 30%, 
+                #6ab7ff 70%, 
+                #4a90e2 100%);
+            display: block;
+            border-radius: 16px;
+        }
+        
+        #ui-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            pointer-events: none;
+        }
+        
+        /* Mode selection and game screens */
+        #mode-selection, #start-screen, #game-over {
+            background: linear-gradient(135deg, 
+                rgba(0, 0, 0, 0.95) 0%, 
+                rgba(40, 40, 40, 0.95) 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 25px;
+            text-align: center;
+            box-shadow: 
+                0 10px 30px rgba(0, 0, 0, 0.7),
+                0 0 30px rgba(255, 215, 0, 0.3);
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(15px);
+            display: none;
+            animation: float 3s ease-in-out infinite;
+            width: 95%;
+            max-height: 500px;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        #mode-selection {
+            display: block;
+        }
+
+        #mode-selection img {
+            width: 140px !important;
+            height: auto;
+            margin-bottom: 15px;
+            filter: drop-shadow(0 5px 15px rgba(0,0,0,0.5));
+            animation: float 4s ease-in-out infinite;
+        }
+
+        #mode-selection h1 {
+            font-size: 28px !important;
+            margin-bottom: 15px;
+            background: linear-gradient(45deg, 
+                #FF6B6B, #FFD166, #06D6A0, #118AB2);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: pulse 2s infinite;
+        }
+
+        #mode-selection p {
+            font-size: 16px;
+            margin-bottom: 15px;
+            color: #fff;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        #mode-selection .mode-btn {
+            margin: 10px 0;
+            padding: 12px 20px;
+            font-size: 16px;
+            border-radius: 35px;
+            box-shadow: 
+                0 6px 0 rgba(0,0,0,0.3),
+                0 8px 20px rgba(0,0,0,0.4);
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+            pointer-events: auto;
+            cursor: pointer;
+        }
+
+        #mode-selection .mode-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, 
+                transparent, 
+                rgba(255, 255, 255, 0.2), 
+                transparent);
+            transition: 0.5s;
+        }
+
+        #mode-selection .mode-btn:hover::before {
+            left: 100%;
+        }
+
+        #mode-selection .instructions {
+            margin-top: 15px;
+            font-size: 14px;
+            background: rgba(255,255,255,0.1);
+            padding: 12px;
+            border-radius: 12px;
+            border-left: 4px solid #FFD166;
+        }
+
+        #mode-selection .instructions p {
+            margin: 6px 0;
+            font-size: 13px;
+            color: #ddd;
+        }
+        
+        #score-display {
+            font-size: 60px;
+            font-weight: bold;
+            color: white;
+            text-shadow: 
+                2px 2px 0 #000,
+                4px 4px 8px rgba(0, 0, 0, 0.7),
+                0 0 20px rgba(255, 255, 255, 0.5);
+            margin-top: 15px;
+            transition: all 0.3s ease;
+            display: none;
+            background: transparent !important;
+            padding: 0 !important;
+            border-radius: 0 !important;
+            backdrop-filter: none !important;
+            border: none !important;
+            animation: pulse 1.5s infinite;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, 
+                #f1c40f 0%, 
+                #e67e22 50%, 
+                #d35400 100%);
+            border: none;
+            padding: 12px 24px;
+            font-size: 18px;
+            border-radius: 40px;
+            cursor: pointer;
+            pointer-events: auto;
+            margin-top: 20px;
+            font-weight: bold;
+            transition: all 0.2s;
+            color: white;
+            box-shadow: 
+                0 6px 0 rgba(211, 84, 0, 0.8),
+                0 10px 25px rgba(0, 0, 0, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 
+                0 8px 0 rgba(211, 84, 0, 0.8),
+                0 15px 35px rgba(0, 0, 0, 0.5);
+        }
+        
+        .btn:active {
+            transform: translateY(1px);
+            box-shadow: 
+                0 3px 0 rgba(211, 84, 0, 0.8),
+                0 5px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .mode-btn {
+            background: linear-gradient(135deg, 
+                #3498db 0%, 
+                #2980b9 50%, 
+                #21618c 100%);
+            border: none;
+            padding: 12px 24px;
+            font-size: 18px;
+            border-radius: 40px;
+            cursor: pointer;
+            pointer-events: auto;
+            margin: 10px;
+            font-weight: bold;
+            transition: all 0.2s;
+            color: white;
+            width: 200px;
+            box-shadow: 
+                0 6px 0 rgba(33, 97, 140, 0.8),
+                0 10px 25px rgba(0, 0, 0, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .mode-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, 
+                transparent, 
+                rgba(255, 255, 255, 0.2), 
+                transparent);
+            transition: 0.5s;
+        }
+        
+        .mode-btn:hover::before {
+            left: 100%;
+        }
+        
+        .mode-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 
+                0 8px 0 rgba(33, 97, 140, 0.8),
+                0 15px 35px rgba(0, 0, 0, 0.5);
+        }
+        
+        #easy-btn {
+            background: linear-gradient(135deg, 
+                #2ecc71 0%, 
+                #27ae60 50%, 
+                #219653 100%);
+            box-shadow: 
+                0 6px 0 rgba(33, 150, 83, 0.8),
+                0 10px 25px rgba(0, 0, 0, 0.4);
+        }
+        
+        #easy-btn:hover {
+            box-shadow: 
+                0 8px 0 rgba(33, 150, 83, 0.8),
+                0 15px 35px rgba(0, 0, 0, 0.5);
+        }
+        
+        #normal-btn {
+            background: linear-gradient(135deg, 
+                #3498db 0%, 
+                #2980b9 50%, 
+                #21618c 100%);
+            box-shadow: 
+                0 6px 0 rgba(33, 97, 140, 0.8),
+                0 10px 25px rgba(0, 0, 0, 0.4);
+        }
+        
+        #normal-btn:hover {
+            box-shadow: 
+                0 8px 0 rgba(33, 97, 140, 0.8),
+                0 15px 35px rgba(0, 0, 0, 0.5);
+        }
+        
+        #extreme-btn {
+            background: linear-gradient(135deg, 
+                #e74c3c 0%, 
+                #c0392b 50%, 
+                #a93226 100%);
+            box-shadow: 
+                0 6px 0 rgba(169, 50, 38, 0.8),
+                0 10px 25px rgba(0, 0, 0, 0.4);
+        }
+        
+        #extreme-btn:hover {
+            box-shadow: 
+                0 8px 0 rgba(169, 50, 38, 0.8),
+                0 15px 35px rgba(0, 0, 0, 0.5);
+        }
+        
+        /* Donation button style */
+        .donation-btn {
+            background: linear-gradient(135deg, 
+                #FF6B6B 0%, 
+                #EE5A52 30%, 
+                #C23616 100%);
+            border: none;
+            padding: 12px 24px;
+            font-size: 18px;
+            border-radius: 40px;
+            cursor: pointer;
+            pointer-events: auto;
+            margin: 12px;
+            font-weight: bold;
+            transition: all 0.3s;
+            color: white;
+            width: 220px;
+            box-shadow: 
+                0 6px 0 rgba(194, 54, 22, 0.8),
+                0 10px 30px rgba(0, 0, 0, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            position: relative;
+            overflow: hidden;
+            animation: pulse 2s infinite;
+        }
+        
+        .donation-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, 
+                transparent, 
+                rgba(255, 255, 255, 0.3), 
+                transparent);
+            transition: 0.5s;
+        }
+        
+        .donation-btn:hover::before {
+            left: 100%;
+        }
+        
+        .donation-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 
+                0 8px 0 rgba(194, 54, 22, 0.8),
+                0 15px 40px rgba(0, 0, 0, 0.5);
+            background: linear-gradient(135deg, 
+                #FF8A8A 0%, 
+                #FF6B6B 30%, 
+                #FF5252 100%);
+        }
+        
+        .donation-btn:active {
+            transform: translateY(1px);
+            box-shadow: 
+                0 3px 0 rgba(194, 54, 22, 0.8),
+                0 5px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .donation-icon {
+            font-size: 20px;
+            animation: bounce 1s infinite alternate;
+        }
+
+        @keyframes bounce {
+            0% { transform: translateY(0) rotate(0deg); }
+            100% { transform: translateY(-3px) rotate(5deg); }
+        }
+        
+        .difficulty-badge {
+            background: linear-gradient(135deg, 
+                #e74c3c 0%, 
+                #c0392b 50%, 
+                #a93226 100%);
+            color: white;
+            padding: 10px 25px;
+            border-radius: 30px;
+            font-size: 18px;
+            margin-bottom: 15px;
+            display: inline-block;
+            box-shadow: 
+                0 5px 0 rgba(169, 50, 38, 0.8),
+                0 8px 20px rgba(0, 0, 0, 0.4);
+            animation: shake 0.5s infinite;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: bold;
+        }
+        
+        #current-mode {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: linear-gradient(135deg, 
+                rgba(0, 0, 0, 0.8) 0%, 
+                rgba(50, 50, 50, 0.8) 100%);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 12px;
+            font-size: 14px;
+            display: none;
+            pointer-events: none;
+            backdrop-filter: blur(5px);
+            border: 2px solid rgba(255,255,255,0.2);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            z-index: 100;
+        }
+        
+        #high-score {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: linear-gradient(135deg, 
+                rgba(0, 0, 0, 0.8) 0%, 
+                rgba(50, 50, 50, 0.8) 100%);
+            color: #FFD700;
+            padding: 8px 15px;
+            border-radius: 12px;
+            font-size: 14px;
+            display: none;
+            pointer-events: none;
+            backdrop-filter: blur(5px);
+            border: 2px solid rgba(255, 215, 0, 0.3);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            z-index: 100;
+            font-weight: bold;
+        }
+        
+        #watermark {
+            position: absolute;
+            bottom: 8px;
+            right: 8px;
+            color: rgba(255, 255, 255, 0.2);
+            font-size: 11px;
+            pointer-events: none;
+            display: none;
+            font-family: 'Courier New', monospace;
+            text-shadow: 0 0 8px rgba(255,255,255,0.3);
+        }
+        
+        /* Global Credits Button */
+        #global-credits-btn {
+            position: fixed;
+            top: 15px;
+            right: 15px;
+            background: linear-gradient(135deg, 
+                #9b59b6 0%, 
+                #8e44ad 50%, 
+                #7d3c98 100%);
+            border: none;
+            padding: 12px 20px;
+            font-size: 16px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            color: white;
+            box-shadow: 
+                0 6px 0 rgba(125, 60, 152, 0.8),
+                0 10px 20px rgba(0, 0, 0, 0.3);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        #global-credits-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 
+                0 8px 0 rgba(125, 60, 152, 0.8),
+                0 15px 30px rgba(0, 0, 0, 0.4);
+        }
+
+        /* Credits modal (3D cube) */
+        #credits-modal {
+            position: fixed;
+            inset: 0;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 3000;
+        }
+
+        #credits-modal .overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, 
+                rgba(0, 0, 0, 0.9) 0%, 
+                rgba(50, 50, 50, 0.9) 100%);
+            backdrop-filter: blur(10px);
+        }
+
+        #credits-modal .content {
+            position: relative;
+            z-index: 10;
+            width: 90%;
+            max-width: 800px;
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 25px;
+            background: linear-gradient(135deg, 
+                rgba(0, 0, 0, 0.9) 0%, 
+                rgba(40, 40, 40, 0.9) 100%);
+            border-radius: 20px;
+            border: 3px solid;
+            border-image: linear-gradient(45deg, 
+                #FF6B6B, #4ECDC4, #FFD166) 1;
+            box-shadow: 
+                0 25px 50px rgba(0, 0, 0, 0.8),
+                0 0 40px rgba(255, 215, 0, 0.3);
+            max-height: 90vh;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        #credits-modal .cube-wrapper {
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            gap: 25px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        #team-list {
+            background: linear-gradient(135deg, 
+                rgba(255,255,255,0.1) 0%, 
+                rgba(255,255,255,0.05) 100%);
+            border: 2px solid rgba(255,255,255,0.15);
+            border-radius: 12px;
+            padding: 15px;
+            width: 280px;
+            max-height: 350px;
+            overflow-y: auto;
+            color: #fff;
+            font-size: 13px;
+            backdrop-filter: blur(10px);
+        }
+
+        #team-list h3 {
+            margin: 0 0 12px 0;
+            font-size: 16px;
+            text-align: center;
+            border-bottom: 2px solid;
+            border-image: linear-gradient(90deg, 
+                transparent, 
+                rgba(255,255,255,0.3), 
+                transparent) 1;
+            padding-bottom: 8px;
+            color: #FFD166;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .team-member {
+            padding: 10px;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, 
+                rgba(255,255,255,0.08) 0%, 
+                rgba(255,255,255,0.04) 100%);
+            border-radius: 8px;
+            border-left: 4px solid;
+            border-image: linear-gradient(to bottom, 
+                #3498db, #2980b9) 1;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .team-member::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, 
+                transparent, 
+                rgba(255, 255, 255, 0.1), 
+                transparent);
+            transition: 0.5s;
+        }
+
+        .team-member:hover::before {
+            left: 100%;
+        }
+
+        .team-member:hover {
+            transform: translateX(4px);
+            background: linear-gradient(135deg, 
+                rgba(255,255,255,0.15) 0%, 
+                rgba(255,255,255,0.08) 100%);
+            border-left-color: #FFD700;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+
+        .team-member.active {
+            background: linear-gradient(135deg, 
+                rgba(52, 152, 219, 0.3) 0%, 
+                rgba(41, 128, 185, 0.3) 100%);
+            border-left-color: #FFD700;
+            box-shadow: 0 4px 15px rgba(52, 152, 219, 0.4);
+        }
+
+        .team-member-name {
+            font-weight: bold;
+            color: #FFD700;
+            font-size: 14px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .team-member-role {
+            font-size: 11px;
+            color: #aaa;
+            margin-top: 3px;
+        }
+
+        .team-member-id {
+            font-size: 10px;
+            color: #888;
+            margin-top: 2px;
+            font-family: monospace;
+        }
+
+        #credits-modal .cube-container {
+            width: 250px;
+            height: 250px;
+            perspective: 800px;
+        }
+
+        #credits-modal .cube {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        #credits-modal .face {
+            position: absolute;
+            width: 250px;
+            height: 250px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-size: 20px;
+            font-weight: bold;
+            color: #111;
+            border-radius: 12px;
+            backface-visibility: hidden;
+            box-shadow: 
+                0 12px 30px rgba(0,0,0,0.5),
+                inset 0 0 25px rgba(255,255,255,0.2);
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        #credits-modal .face:hover {
+            transform: translateZ(40px) scale(1.05);
+            box-shadow: 
+                0 15px 35px rgba(0,0,0,0.6),
+                0 0 30px rgba(255,255,255,0.3),
+                inset 0 0 40px rgba(255,255,255,0.4);
+            z-index: 10;
+        }
+
+        #credits-info {
+            font-size: 14px;
+            color: #fff;
+            background: linear-gradient(135deg, 
+                rgba(255,255,255,0.08) 0%, 
+                rgba(255,255,255,0.04) 100%);
+            padding: 15px;
+            border-radius: 12px;
+            width: 100%;
+            box-sizing: border-box;
+            margin-top: 12px;
+            min-height: 60px;
+            text-align: center;
+            border: 2px solid rgba(255,255,255,0.1);
+            backdrop-filter: blur(5px);
+        }
+
+        .cube-control-btn {
+            background: linear-gradient(135deg, 
+                #3498db 0%, 
+                #2980b9 100%);
+            border: none;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: 
+                0 4px 0 rgba(33, 97, 140, 0.8),
+                0 6px 15px rgba(0,0,0,0.3);
+            font-size: 14px;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .cube-control-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 
+                0 6px 0 rgba(33, 97, 140, 0.8),
+                0 10px 25px rgba(0,0,0,0.4);
+        }
+
+        .cube-control-btn:active {
+            transform: translateY(1px);
+            box-shadow: 
+                0 2px 0 rgba(33, 97, 140, 0.8),
+                0 3px 10px rgba(0,0,0,0.2);
+        }
+
+        #credits-modal .front  { 
+            transform: translateZ(125px); 
+            background: linear-gradient(135deg,#FF6B6B,#FF8A5B,#FFD166);
+        }
+        #credits-modal .back   { 
+            transform: translateZ(-125px) rotateY(180deg); 
+            background: linear-gradient(135deg,#4ECDC4,#06D6A0,#118AB2);
+            color: #fff; 
+        }
+        #credits-modal .right  { 
+            transform: translateX(125px) rotateY(90deg); 
+            background: linear-gradient(135deg,#FFE66D,#FFEE99,#FFD93D);
+        }
+        #credits-modal .left   { 
+            transform: translateX(-125px) rotateY(-90deg); 
+            background: linear-gradient(135deg,#4D96FF,#2B59FF,#6C5CE7);
+            color: #fff; 
+        }
+        #credits-modal .top    { 
+            transform: translateY(-125px) rotateX(90deg); 
+            background: linear-gradient(135deg,#D46BFF,#8E44AD,#9B59B6);
+            color:#fff; 
+        }
+        #credits-modal .bottom { 
+            transform: translateY(125px) rotateX(-90deg); 
+            background: linear-gradient(135deg,#50E3C2,#00B894,#00A884);
+            color:#111; 
+        }
+
+        /* Close button in credits modal */
+        #close-credits {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: linear-gradient(135deg, 
+                #e74c3c 0%, 
+                #c0392b 100%);
+            border: none;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1001;
+            box-shadow: 
+                0 4px 0 rgba(169, 50, 38, 0.8),
+                0 8px 25px rgba(0,0,0,0.4);
+            transition: all 0.2s;
+        }
+
+        #close-credits:hover {
+            background: linear-gradient(135deg, 
+                #ff6b6b 0%, 
+                #e74c3c 100%);
+            transform: scale(1.1) rotate(90deg);
+            box-shadow: 
+                0 4px 0 rgba(169, 50, 38, 0.8),
+                0 12px 35px rgba(0,0,0,0.5);
+        }
+
+        /* Floating emojis */
+        .floating-emoji {
+            position: absolute;
+            font-size: 20px;
+            pointer-events: none;
+            z-index: 1;
+            animation: float 3s ease-in-out infinite;
+            filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3));
+        }
+
+        /* Achievement badges */
+        .achievement-badge {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(135deg, gold, orange);
+            color: #333;
+            padding: 12px 24px;
+            border-radius: 20px;
+            font-weight: bold;
+            display: none;
+            z-index: 1000;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.5);
+            animation: bounce 0.5s ease-in-out 3;
+            text-align: center;
+        }
+
+        /* Rainbow text */
+        .rainbow-text {
+            background: linear-gradient(45deg, 
+                #FF0000, #FF7F00, #FFFF00, #00FF00, 
+                #0000FF, #4B0082, #9400D3);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            background-size: 400% 400%;
+            animation: rainbowText 3s ease infinite;
+        }
+
+        @keyframes rainbowText {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            #game-container {
+                width: 320px;
+                height: 480px;
+            }
+            
+            #credits-modal .content {
+                max-height: 85vh;
+                padding: 20px;
+            }
+            
+            #credits-modal .cube-wrapper {
+                flex-direction: column;
+            }
+            
+            #team-list {
+                width: 100%;
+                max-height: 300px;
+            }
+            
+            #credits-modal .cube-container {
+                width: 220px;
+                height: 220px;
+            }
+            
+            #credits-modal .face {
+                width: 220px;
+                height: 220px;
+                font-size: 16px;
+            }
+            
+            #credits-modal .front  { transform: translateZ(110px); }
+            #credits-modal .back   { transform: translateZ(-110px) rotateY(180deg); }
+            #credits-modal .right  { transform: translateX(110px) rotateY(90deg); }
+            #credits-modal .left   { transform: translateX(-110px) rotateY(-90deg); }
+            #credits-modal .top    { transform: translateY(-110px) rotateX(90deg); }
+            #credits-modal .bottom { transform: translateY(110px) rotateX(-90deg); }
+            
+            #global-credits-btn {
+                top: 10px;
+                right: 10px;
+                padding: 8px 12px;
+                font-size: 14px;
+            }
+            
+            .floating-emoji {
+                font-size: 18px;
+            }
+            
+            .mode-btn, .donation-btn {
+                padding: 10px 15px;
+                font-size: 14px;
+            }
+        }
+
+        /* Loading screen */
+        #loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, 
+                #FF6B6B, #4ECDC4, #FFD166, #06D6A0);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            animation: fadeOut 1s ease 2s forwards;
+        }
+
+        .loader {
+            width: 60px;
+            height: 60px;
+            border: 6px solid rgba(255,255,255,0.3);
+            border-top: 6px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes fadeOut {
+            to { opacity: 0; visibility: hidden; }
+        }
+        
+        /* Simple watermark */
+        .simple-watermark {
+            position: absolute;
+            bottom: 8px;
+            left: 12px;
+            color: rgba(255, 255, 255, 0.3);
+            font-size: 12px;
+            font-family: 'Arial', sans-serif;
+            pointer-events: none;
+        }
+        
+        /* Touch device optimizations */
+        @media (hover: none) and (pointer: coarse) {
+            .mode-btn, .btn, .donation-btn {
+                min-height: 44px;
+                min-width: 44px;
+            }
+            
+            #game-container {
+                touch-action: manipulation;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Global Credits Button -->
+    <button id="global-credits-btn">
+        <span>🏆</span>
+        <span>Credits</span>
+    </button>
+
+    <div id="loading-screen">
+        <div class="loader"></div>
+    </div>
+
+    <!-- Floating Emojis -->
+    <div class="floating-emoji" style="top: 10%; left: 5%; animation-delay: 0s;">✨</div>
+    <div class="floating-emoji" style="top: 20%; right: 10%; animation-delay: 0.5s;">🌟</div>
+    <div class="floating-emoji" style="bottom: 30%; left: 15%; animation-delay: 1s;">🎮</div>
+    <div class="floating-emoji" style="bottom: 20%; right: 20%; animation-delay: 1.5s;">🔥</div>
+    <div class="floating-emoji" style="top: 40%; left: 20%; animation-delay: 2s;">⚡</div>
+
+    <div id="game-container">
+        <canvas id="game-canvas" width="360" height="540"></canvas>
+        <div id="ui-overlay">
+            <!-- Main Menu -->
+            <div id="mode-selection">
+                <img src="innovation-university-Logo-448x142.png" alt="Innovation University Logo" 
+                     style="width: 200px; height: auto; margin-bottom: 20px; display: block; margin-left: auto; margin-right: auto; filter: drop-shadow(0 5px 15px rgba(0,0,0,0.5));">
+                <h1 style="font-size: 32px; margin-bottom: 20px; background: linear-gradient(45deg, #FF6B6B, #FFD166, #06D6A0, #118AB2); -webkit-background-clip: text; background-clip: text; color: transparent; animation: pulse 2s infinite;">The Flapper</h1>
+                <p style="margin-bottom: 20px; font-size: 18px; color: #fff; text-shadow: 0 2px 4px rgba(0,0,0,0.5);">
+                    🎯 Choose your difficulty level! 🚀
+                </p>
+                <button id="easy-btn" class="mode-btn">😊 Easy Mode 🌱</button>
+                <button id="normal-btn" class="mode-btn">🎮 Normal Mode ⚡</button>
+                <button id="extreme-btn" class="mode-btn">🔥 Extreme Mode 💀</button>
+                <div class="instructions">
+                    <p>🎮 Press SPACE or tap to flap 🕹️</p>
+                    <p>⚠️ Avoid pipes and don't hit the ground! 🚫</p>
+                </div>
+                <button id="donation-menu-btn" class="donation-btn">
+                    <span class="donation-icon">☕🎁💝</span>
+                    <span>Support with Coffee ✨</span>
+                </button>
+            </div>
+            
+            <div id="start-screen">
+                <h1 id="mode-title">The Flapper</h1>
+                <div id="difficulty-badge" class="difficulty-badge">⚡ EXTREME MODE ⚡</div>
+                <p>🎮 Press SPACE or tap to flap ✨</p>
+                <p id="mode-description">⚠️ Avoid pipes and don't hit the ground! 🚀</p>
+                <button id="start-btn" class="btn">🚀 Start Game 🎯</button>
+                <div class="instructions">
+                    <button id="back-btn" style="background: linear-gradient(135deg, rgba(255,255,255,0.1), rgba(255,255,255,0.05)); border: 2px solid rgba(255,255,255,0.3); color: white; padding: 10px 20px; border-radius: 25px; margin-top: 12px; pointer-events: auto; cursor: pointer; backdrop-filter: blur(5px); transition: all 0.3s;">↩️ Back to Menu 🏠</button>
+                    <!-- Donation button in start screen -->
+                    <button id="donation-start-btn" class="donation-btn" style="margin-top: 15px; width: 200px;">
+                        <span class="donation-icon">☕✨🎉</span>
+                        <span>Coffee Donation 💖</span>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Score Display -->
+            <div id="score-display">0</div>
+            
+            <div id="game-over">
+                <h2 style="background: linear-gradient(45deg, #FF6B6B, #FFD166); -webkit-background-clip: text; background-clip: text; color: transparent;">Game Over!</h2>
+                <div id="final-score" style="font-size: 24px; color: #FFD166; margin: 15px 0; text-shadow: 0 2px 4px rgba(0,0,0,0.5);">🎯 Score: 0 🌟</div>
+                <button id="restart-btn" class="btn">🔄 Play Again 🎪</button>
+                <button id="donation-gameover-btn" class="donation-btn" style="margin-top: 15px;">
+                    <span class="donation-icon">☕💫🎁</span>
+                    <span>Buy us Coffee! ✨</span>
+                </button>
+                <div class="instructions">
+                    <button id="menu-btn" style="background: linear-gradient(135deg, rgba(255,255,255,0.1), rgba(255,255,255,0.05)); border: 2px solid rgba(255,255,255,0.3); color: white; padding: 10px 20px; border-radius: 25px; margin-top: 12px; pointer-events: auto; cursor: pointer; backdrop-filter: blur(5px); transition: all 0.3s;">🏠 Back to Menu 🎮</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Game UI Elements -->
+        <div id="current-mode"></div>
+        <div id="high-score"></div>
+        <div id="watermark">mikymikx ✨</div>
+        <div class="simple-watermark">MikyMikx</div>
+        
+        <div class="achievement-badge" id="achievement-badge">
+            🏆 Achievement Unlocked! 🎉
+        </div>
+        
+        <!-- Special Message -->
+        <div id="special-message">
+            <h2 style="background: linear-gradient(45deg, gold, orange, yellow); -webkit-background-clip: text; background-clip: text; color: transparent; font-size: 28px;">🌟 AMAZING! 🌟</h2>
+            <p style="font-size: 18px; color: #FFD166; margin: 12px 0;">🎯 You scored 10 in Extreme Mode! 🚀</p>
+            <p style="font-size: 16px; color: #fff; margin-bottom: 20px;">✨ You're a true flapper master! 👑</p>
+            <button id="close-message" class="btn">🎮 Continue Playing 🚀</button>
+        </div>
+    </div>
+
+    <div id="credits-modal" aria-hidden="true">
+        <div class="overlay"></div>
+        <button id="close-credits">✕</button>
+        <div class="content">
+            <h2 style="font-size: 28px; margin-bottom: 15px; background: linear-gradient(45deg, #FF6B6B, #FFD166, #06D6A0); -webkit-background-clip: text; background-clip: text; color: transparent;">🌟 Development Team 🏆</h2>
+            
+            <div class="cube-wrapper">
+                <div class="cube-container">
+                    <div class="cube" id="credits-cube">
+                        <!-- Cube faces will be populated by JavaScript -->
+                    </div>
+                </div>
+
+                <div id="team-list">
+                    <h3>🌟 Team Members 🏆</h3>
+                    <div id="team-members-container"></div>
+                </div>
+            </div>
+
+            <div id="credits-info">🎯 Hover over cube faces or click team members to see details ✨</div>
+
+            <div style="display: flex; gap: 8px; margin-top: 15px; flex-wrap: wrap; justify-content: center;">
+                <button id="rotate-x-minus" class="cube-control-btn">⬆️ Rotate Up</button>
+                <button id="rotate-x-plus" class="cube-control-btn">⬇️ Rotate Down</button>
+                <button id="rotate-y-minus" class="cube-control-btn">⬅️ Rotate Left</button>
+                <button id="rotate-y-plus" class="cube-control-btn">➡️ Rotate Right</button>
+                <button id="reset-cube" class="cube-control-btn">🔄 Reset View</button>
+            </div>
+
+            <!-- Donation button in credits modal -->
+            <button id="donation-credits-btn" class="donation-btn" style="margin-top: 15px;">
+                <span class="donation-icon">☕💖🎁</span>
+                <span>Support our Team with Coffee! 🌟</span>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Enhanced Constants
+        const CONSTANTS = {
+            PIPE_FREQUENCY: 120,
+            PARTICLE_LIFE: 25,
+            GROUND_HEIGHT: 25,
+            BIRD_EYE_SIZE: 4,
+            BIRD_BEAK_OFFSET: 12,
+            BIRD_BEAK_LENGTH: 25,
+            WING_ANIMATION_SPEED: 0.2,
+            SCORE_ANIMATION_DURATION: 300,
+            FRAME_RATE: 60,
+            MAX_PARTICLES: 50,
+            LOCAL_STORAGE_KEY: 'flappyBirdHighScores',
+            DONATION_URL: 'https://ipn.eg/S/mikymikx/instapay/2BYcBB',
+            EMOJIS: ['✨', '🌟', '🎮', '🔥', '⚡', '💫', '🎯', '🎪', '🌈', '🚀'],
+            COLORS: ['#FF6B6B', '#4ECDC4', '#FFD166', '#06D6A0', '#118AB2', '#EF476F']
+        };
+
+        // Enhanced Game State Variables
+        let gameRunning = false;
+        let score = 0;
+        let frames = 0;
+        let particles = [];
+        let sparks = [];
+        let currentMode = 'normal';
+        let lastFrameTime = 0;
+        let specialMessageShown = false;
+        let pipeCounter = 0;
+
+        // Enhanced DOM Elements
+        const canvas = document.getElementById('game-canvas');
+        const ctx = canvas.getContext('2d');
+        const scoreDisplay = document.getElementById('score-display');
+        const gameOverScreen = document.getElementById('game-over');
+        const finalScoreDisplay = document.getElementById('final-score');
+        const restartBtn = document.getElementById('restart-btn');
+        const startScreen = document.getElementById('start-screen');
+        const startBtn = document.getElementById('start-btn');
+        const modeSelection = document.getElementById('mode-selection');
+        const easyBtn = document.getElementById('easy-btn');
+        const normalBtn = document.getElementById('normal-btn');
+        const extremeBtn = document.getElementById('extreme-btn');
+        const modeTitle = document.getElementById('mode-title');
+        const modeDescription = document.getElementById('mode-description');
+        const currentModeDisplay = document.getElementById('current-mode');
+        const highScoreDisplay = document.getElementById('high-score');
+        const difficultyBadge = document.getElementById('difficulty-badge');
+        const backBtn = document.getElementById('back-btn');
+        const menuBtn = document.getElementById('menu-btn');
+        const specialMessage = document.getElementById('special-message');
+        const closeMessage = document.getElementById('close-message');
+        const watermark = document.getElementById('watermark');
+        const gameContainer = document.getElementById('game-container');
+        const globalCreditsBtn = document.getElementById('global-credits-btn');
+        const creditsModal = document.getElementById('credits-modal');
+        const closeCredits = document.getElementById('close-credits');
+        const creditsCube = document.getElementById('credits-cube');
+        const creditsInfo = document.getElementById('credits-info');
+        const btnRxPlus = document.getElementById('rotate-x-plus');
+        const btnRxMinus = document.getElementById('rotate-x-minus');
+        const btnRyPlus = document.getElementById('rotate-y-plus');
+        const btnRyMinus = document.getElementById('rotate-y-minus');
+        const btnReset = document.getElementById('reset-cube');
+        const teamMembersContainer = document.getElementById('team-members-container');
+        const achievementBadge = document.getElementById('achievement-badge');
+        const loadingScreen = document.getElementById('loading-screen');
+
+        // Enhanced Donation Buttons
+        const donationMenuBtn = document.getElementById('donation-menu-btn');
+        const donationStartBtn = document.getElementById('donation-start-btn');
+        const donationGameoverBtn = document.getElementById('donation-gameover-btn');
+        const donationCreditsBtn = document.getElementById('donation-credits-btn');
+
+        // Enhanced HIGH SCORES
+        let highScores = JSON.parse(localStorage.getItem(CONSTANTS.LOCAL_STORAGE_KEY)) || {
+            easy: 0,
+            normal: 0,
+            extreme: 0
+        };
+
+        function saveHighScores() {
+            localStorage.setItem(CONSTANTS.LOCAL_STORAGE_KEY, JSON.stringify(highScores));
+        }
+
+        // Enhanced DONATION FUNCTION
+        function openDonationLink() {
+            createParticles(30);
+            setTimeout(() => {
+                window.open(CONSTANTS.DONATION_URL, '_blank', 'noopener,noreferrer');
+            }, 500);
+        }
+
+        // Enhanced VISUAL EFFECTS
+        function createSparkle(x, y) {
+            sparks.push({
+                x: x,
+                y: y,
+                size: Math.random() * 3 + 1,
+                life: 25,
+                speed: Math.random() * 2 + 1,
+                angle: Math.random() * Math.PI * 2,
+                color: CONSTANTS.COLORS[Math.floor(Math.random() * CONSTANTS.COLORS.length)]
+            });
+        }
+
+        function createParticles(count = 20) {
+            for (let i = 0; i < count; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: -10,
+                    size: Math.random() * 6 + 3,
+                    color: CONSTANTS.COLORS[Math.floor(Math.random() * CONSTANTS.COLORS.length)],
+                    speedX: Math.random() * 4 - 2,
+                    speedY: Math.random() * 3 + 1
+                });
+            }
+        }
+
+        function showAchievement(text) {
+            achievementBadge.innerHTML = text;
+            achievementBadge.style.display = 'block';
+            setTimeout(() => {
+                achievementBadge.style.display = 'none';
+            }, 2000);
+        }
+
+        // Enhanced CREDITS MODAL LOGIC - FIXED
+        let rotX = 20, rotY = 20;
+        let keyboardHandler = null;
+        let modalKeyHandler = null;
+        let previousActive = null;
+        let hoverTimeout = null;
+        let currentHoverFace = null;
+        let cubeMembers = [];
+        let reserveMembers = [];
+
+        // Team members data with D&D themed roles
+        const allTeamMembers = [
+            { name: "Michael Emad", role: "Arcane Architect & Quest Master", id: "25030105", face: "front", emoji: "🧙‍♂️" },
+            { name: "Ahmed Eiad", role: "Visual Illusionist & Styling Mage", id: "25030069", face: "back", emoji: "🔮" },
+            { name: "Ziad Ayman", role: "Interface Artificer & Structure Smith", id: "25030321", face: "right", emoji: "⚔️" },
+            { name: "Omar Osama", role: "Flow Controller & HTML Paladin", id: "25030472", face: "left", emoji: "🛡️" },
+            { name: "Dalia Adel", role: "UI/UX Artificer & Graphics Bard", id: "25030095", face: "top", emoji: "🎨" },
+            { name: "Mohreel Hany", role: "Visual Enchanter & Effects Sorcerer", id: "25030096", face: "bottom", emoji: "✨" },
+            { name: "Rewan Mohamed", role: "CSS Conjurer & Styling Wizard", id: "25030098", face: null, emoji: "🧪" },
+            { name: "Judy Ahmed", role: "CSS Enchantress & Design Alchemist", id: "25030185", face: null, emoji: "🔮" },
+            { name: "Malak Tamer", role: "Creative Visionary & Concept Archmage", id: "25030456", face: null, emoji: "👑" }
+        ];
+
+        // Doctor Nour special entry
+        const doctorNour = {
+            name: "Doctor Nour",
+            role: "and some help from",
+            id: "❤️",
+            emoji: "❤️",
+            special: true
+        };
+
+        const faceRotations = {
+            front: { x: 0, y: 0 },
+            back: { x: 0, y: 180 },
+            right: { x: 0, y: 90 },
+            left: { x: 0, y: -90 },
+            top: { x: -90, y: 0 },
+            bottom: { x: 90, y: 0 }
+        };
+
+        // FIXED: Better angle normalization to prevent 360-degree flips
+        function normalizeAngle(angle) {
+            angle = angle % 360;
+            if (angle > 180) {
+                angle -= 360;
+            } else if (angle < -180) {
+                angle += 360;
+            }
+            return angle;
+        }
+
+        // FIXED: Smooth interpolation function
+        function lerp(start, end, amt) {
+            return (1 - amt) * start + amt * end;
+        }
+
+        function applyTransform() {
+            creditsCube.style.transform = `rotateX(${rotX}deg) rotateY(${rotY}deg)`;
+        }
+
+        function createCubeFaces() {
+            if (!creditsCube) return;
+            
+            creditsCube.innerHTML = '';
+            
+            const faces = [
+                { name: 'front', transform: 'translateZ(125px)', color: 'linear-gradient(135deg,#FF6B6B,#FF8A5B,#FFD166)' },
+                { name: 'back', transform: 'translateZ(-125px) rotateY(180deg)', color: 'linear-gradient(135deg,#4ECDC4,#06D6A0,#118AB2)', textColor: '#fff' },
+                { name: 'right', transform: 'translateX(125px) rotateY(90deg)', color: 'linear-gradient(135deg,#FFE66D,#FFEE99,#FFD93D)' },
+                { name: 'left', transform: 'translateX(-125px) rotateY(-90deg)', color: 'linear-gradient(135deg,#4D96FF,#2B59FF,#6C5CE7)', textColor: '#fff' },
+                { name: 'top', transform: 'translateY(-125px) rotateX(90deg)', color: 'linear-gradient(135deg,#D46BFF,#8E44AD,#9B59B6)', textColor: '#fff' },
+                { name: 'bottom', transform: 'translateY(125px) rotateX(-90deg)', color: 'linear-gradient(135deg,#50E3C2,#00B894,#00A884)' }
+            ];
+            
+            faces.forEach((faceConfig, index) => {
+                const member = cubeMembers[index];
+                const face = document.createElement('div');
+                face.className = `face ${faceConfig.name}`;
+                face.style.transform = faceConfig.transform;
+                face.style.background = faceConfig.color;
+                if (faceConfig.textColor) {
+                    face.style.color = faceConfig.textColor;
+                }
+                
+                face.innerHTML = `
+                    ${member.emoji}<br>
+                    <span style="font-size: 20px; margin: 8px 0;">${member.name}</span><br>
+                    <span style="font-size: 14px;">${member.role}</span><br>
+                    <span style="font-size: 12px; margin-top: 8px;">🎯 ${member.id}</span>
+                `;
+                
+                face.dataset.face = faceConfig.name;
+                face.dataset.memberIndex = index;
+                
+                face.addEventListener('click', () => {
+                    swapMemberWithReserve(index);
+                });
+                
+                face.addEventListener('mouseenter', () => handleFaceHover(faceConfig.name));
+                face.addEventListener('mouseleave', handleFaceLeave);
+                
+                creditsCube.appendChild(face);
+            });
+        }
+
+        function initializeCubeMembers() {
+            // Michael always first
+            let availableMembers = allTeamMembers.filter(m => m.name !== "Michael Emad");
+            
+            // Check for doctor nour (5% chance)
+            let hasDoctorNour = Math.random() < 0.05;
+            
+            // Create cube members array starting with Michael
+            cubeMembers = [allTeamMembers[0]]; // Michael always first
+            
+            // Shuffle remaining members
+            availableMembers = shuffleArray(availableMembers);
+            
+            // Add doctor nour if chance hits (will replace one random non-Michael position)
+            if (hasDoctorNour) {
+                // Replace a random position (1-5) with doctor nour
+                const doctorNourIndex = Math.floor(Math.random() * 5) + 1;
+                availableMembers.splice(doctorNourIndex - 1, 0, doctorNour);
+            }
+            
+            // Add 5 members to complete the cube
+            for (let i = 0; i < 5 && availableMembers.length > 0; i++) {
+                cubeMembers.push(availableMembers.shift());
+            }
+            
+            // Remaining members go to reserve
+            reserveMembers = availableMembers;
+            
+            // Assign faces to cube members
+            const faceNames = ['front', 'back', 'right', 'left', 'top', 'bottom'];
+            cubeMembers.forEach((member, index) => {
+                member.face = faceNames[index];
+            });
+        }
+
+        function shuffleArray(array) {
+            const shuffled = [...array];
+            for (let i = shuffled.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+            }
+            return shuffled;
+        }
+
+        function swapMemberWithReserve(faceIndex) {
+            if (faceIndex === 0) return; // Don't swap Michael
+            if (reserveMembers.length === 0) return;
+            
+            const reserveIndex = Math.floor(Math.random() * reserveMembers.length);
+            const temp = cubeMembers[faceIndex];
+            cubeMembers[faceIndex] = reserveMembers[reserveIndex];
+            reserveMembers[reserveIndex] = temp;
+            
+            // Update cube faces without fade effect
+            createCubeFaces();
+            populateTeamList();
+            
+            updateCreditsInfo(cubeMembers[faceIndex].face);
+        }
+
+        function rotateToFace(faceName) {
+            const target = faceRotations[faceName];
+            if (!target) return;
+            
+            // Smooth rotation to target
+            rotX = target.x;
+            rotY = target.y;
+            applyTransform();
+            
+            // Update active team member
+            document.querySelectorAll('.team-member').forEach(m => m.classList.remove('active'));
+            const member = cubeMembers.find(m => m.face === faceName);
+            if (member) {
+                const memberElement = Array.from(document.querySelectorAll('.team-member')).find(m => 
+                    m.querySelector('.team-member-name').textContent.includes(member.name)
+                );
+                if (memberElement) {
+                    memberElement.classList.add('active');
+                }
+            }
+            
+            updateCreditsInfo(faceName);
+        }
+
+        function updateCreditsInfo(faceName) {
+            const member = cubeMembers.find(m => m.face === faceName);
+            if (member) {
+                creditsInfo.innerHTML = `
+                    <strong>${member.role}</strong><br>
+                    <div style="margin-top:6px; font-size:18px; color:#FFD166">${member.name}</div>
+                    <div style="opacity:.85; margin-top:4px; font-size:12px;">🎯 ${member.id}</div>
+                `;
+            }
+        }
+
+        function handleFaceHover(faceName) {
+            if (hoverTimeout) clearTimeout(hoverTimeout);
+            
+            if (currentHoverFace === faceName) return;
+            
+            currentHoverFace = faceName;
+            
+            hoverTimeout = setTimeout(() => {
+                rotateToFace(faceName);
+            }, 300);
+        }
+
+        function handleFaceLeave() {
+            if (hoverTimeout) {
+                clearTimeout(hoverTimeout);
+                hoverTimeout = null;
+            }
+            currentHoverFace = null;
+        }
+
+        // FIXED: Smooth rotation without 360-degree flips
+        function rotateBy(dx, dy) {
+            // Smooth rotation with interpolation
+            const targetX = rotX + dx;
+            const targetY = rotY + dy;
+            
+            // Use lerp for smooth rotation
+            rotX = normalizeAngle(lerp(rotX, targetX, 0.3));
+            rotY = normalizeAngle(lerp(rotY, targetY, 0.3));
+            
+            // Prevent 360-degree flips by limiting range
+            if (Math.abs(rotX) > 170 && Math.abs(targetX) > 170) {
+                rotX = rotX > 0 ? 170 : -170;
+            }
+            if (Math.abs(rotY) > 170 && Math.abs(targetY) > 170) {
+                rotY = rotY > 0 ? 170 : -170;
+            }
+            
+            applyTransform();
+            
+            // Clear active state when manually rotating
+            document.querySelectorAll('.team-member').forEach(m => m.classList.remove('active'));
+            creditsInfo.textContent = '🎯 Click any face to swap with reserve member ✨';
+            
+            // Randomly swap a face after rotation (10% chance)
+            if (Math.random() < 0.1 && reserveMembers.length > 0) {
+                const swapIndex = Math.floor(Math.random() * 5) + 1; // Don't swap Michael
+                swapMemberWithReserve(swapIndex);
+            }
+        }
+
+        function openCredits() {
+            previousActive = document.activeElement;
+            creditsModal.style.display = 'flex';
+            creditsModal.setAttribute('aria-hidden', 'false');
+            
+            // Initialize cube members
+            initializeCubeMembers();
+            
+            // Reset to default view
+            rotX = 20;
+            rotY = 20;
+            applyTransform();
+            
+            // Create cube faces
+            createCubeFaces();
+            populateTeamList();
+            creditsInfo.textContent = '🎯 Click any face to swap with reserve member ✨';
+            
+            // Add keyboard controls
+            keyboardHandler = function(e) {
+                const key = (e.key || '').toLowerCase();
+                switch(key) {
+                    case 'w': case 'arrowup': rotateBy(-15, 0); break;
+                    case 's': case 'arrowdown': rotateBy(15, 0); break;
+                    case 'a': case 'arrowleft': rotateBy(0, -15); break;
+                    case 'd': case 'arrowright': rotateBy(0, 15); break;
+                    case 'r': rotX = 20; rotY = 20; applyTransform(); break;
+                }
+            };
+            document.addEventListener('keydown', keyboardHandler);
+
+            modalKeyHandler = function(e) {
+                if (e.key === 'Escape' || e.key === 'Esc') {
+                    e.preventDefault();
+                    closeCreditsModal();
+                }
+            };
+            document.addEventListener('keydown', modalKeyHandler);
+
+            closeCredits.focus();
+        }
+
+        function closeCreditsModal() {
+            creditsModal.style.display = 'none';
+            creditsModal.setAttribute('aria-hidden', 'true');
+            
+            if (keyboardHandler) {
+                document.removeEventListener('keydown', keyboardHandler);
+                keyboardHandler = null;
+            }
+            if (modalKeyHandler) {
+                document.removeEventListener('keydown', modalKeyHandler);
+                modalKeyHandler = null;
+            }
+            
+            if (previousActive && previousActive.focus) {
+                previousActive.focus();
+            }
+        }
+
+        function populateTeamList() {
+            if (!teamMembersContainer) return;
+            
+            teamMembersContainer.innerHTML = '';
+            
+            // Show all team members
+            const allMembers = [...cubeMembers, ...reserveMembers];
+            
+            allMembers.forEach((member) => {
+                const item = document.createElement('div');
+                item.className = 'team-member';
+                
+                if (cubeMembers.includes(member)) {
+                    item.style.borderLeftColor = '#4ECDC4';
+                } else {
+                    item.style.borderLeftColor = '#FFD166';
+                    item.style.background = 'linear-gradient(135deg, rgba(255, 215, 0, 0.1), rgba(255, 215, 0, 0.05))';
+                }
+                
+                if (member.special) {
+                    item.style.borderLeftColor = '#FF6B6B';
+                    item.style.background = 'linear-gradient(135deg, rgba(255, 107, 107, 0.2), rgba(255, 107, 107, 0.1))';
+                }
+                
+                item.innerHTML = `
+                    <div class="team-member-name">${member.emoji} ${member.name} ${cubeMembers.includes(member) ? '' : '(Reserve)'} ${member.special ? '❤️' : ''}</div>
+                    <div class="team-member-role">${member.role}</div>
+                    <div class="team-member-id">🎯 ${member.id}</div>
+                `;
+                
+                if (cubeMembers.includes(member)) {
+                    item.addEventListener('click', () => {
+                        rotateToFace(member.face);
+                    });
+                } else {
+                    item.addEventListener('click', () => {
+                        creditsInfo.innerHTML = `
+                            <strong>${member.role} ${member.special ? '❤️' : '(Reserve)'}</strong><br>
+                            <div style="margin-top:6px; font-size:18px; color:#FFD166">${member.name}</div>
+                            <div style="opacity:.85; margin-top:4px; font-size:12px;">🎯 ${member.id}</div>
+                            <div style="margin-top:8px; font-size:11px; color:#aaa;">${member.special ? 'Special thanks!' : 'Click any cube face to swap with this member'}</div>
+                        `;
+                        document.querySelectorAll('.team-member').forEach(m => m.classList.remove('active'));
+                        item.classList.add('active');
+                    });
+                }
+                
+                teamMembersContainer.appendChild(item);
+            });
+        }
+
+        // Enhanced GAME MODES with better spacing and collision
+        const gameModes = {
+            easy: {
+                bird: {
+                    radius: 15,
+                    gravity: 0.25,
+                    jump: -6.5,
+                    color: '#FFD700',
+                    eyeColor: '#000',
+                    beakColor: '#FF8C00',
+                    wingColor: '#FFA500'
+                },
+                pipes: {
+                    gap: 280, // Wider gap
+                    maxYPos: -80,
+                    dx: 1.2,
+                    width: 70,
+                    minFrequency: 120, // Better spacing
+                    maxFrequency: 180,
+                    color: '#2ECC71',
+                    capColor: '#27AE60'
+                },
+                background: {
+                    skyColor: '#87CEEB',
+                    groundColor: '#90EE90',
+                    cloudColor: 'rgba(255,255,255,0.9)'
+                },
+                collision: 'very_forgiving',
+                speedIncrease: true,
+                particles: 3,
+                emoji: '😊'
+            },
+            normal: {
+                bird: {
+                    radius: 12,
+                    gravity: 0.4,
+                    jump: -7.5,
+                    color: '#3498db',
+                    eyeColor: '#FFF',
+                    beakColor: '#2980b9',
+                    wingColor: '#21618c'
+                },
+                pipes: {
+                    gap: 180,
+                    maxYPos: -130,
+                    dx: 2.2,
+                    width: 60,
+                    minFrequency: 100,
+                    maxFrequency: 150,
+                    color: '#9B59B6',
+                    capColor: '#8E44AD'
+                },
+                background: {
+                    skyColor: '#4A90E2',
+                    groundColor: '#DAA520',
+                    cloudColor: 'rgba(255,255,255,0.8)'
+                },
+                collision: 'forgiving',
+                speedIncrease: true,
+                particles: 4,
+                emoji: '🎮'
+            },
+            extreme: {
+                bird: {
+                    radius: 10,
+                    gravity: 0.8,
+                    jump: -10,
+                    color: '#FF1493',
+                    eyeColor: '#FFF',
+                    beakColor: '#FF69B4',
+                    wingColor: '#DC143C'
+                },
+                pipes: {
+                    gap: 110,
+                    maxYPos: -200,
+                    dx: 4.0,
+                    width: 50,
+                    minFrequency: 70,
+                    maxFrequency: 100,
+                    color: '#8B0000',
+                    capColor: '#DC143C'
+                },
+                background: {
+                    skyColor: '#2C3E50',
+                    groundColor: '#8B4513',
+                    cloudColor: 'rgba(255,255,255,0.3)'
+                },
+                collision: 'strict',
+                speedIncrease: true,
+                particles: 5,
+                emoji: '🔥'
+            }
+        };
+
+        // Fixed BIRD OBJECT - Circle instead of oval
+        const bird = {
+            x: 60,
+            y: canvas.height / 2 - 10,
+            radius: 15,
+            gravity: 0.3,
+            velocity: 0,
+            jump: -7,
+            rotation: 0,
+
+            draw: function() {
+                const mode = gameModes[currentMode];
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.rotate(this.rotation * Math.PI / 180);
+
+                // Bird body - CIRCLE
+                ctx.fillStyle = mode.bird.color;
+                ctx.beginPath();
+                ctx.arc(0, 0, mode.bird.radius, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Simple eye
+                ctx.fillStyle = mode.bird.eyeColor;
+                ctx.beginPath();
+                ctx.arc(8, -3, 3, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Simple beak
+                ctx.fillStyle = mode.bird.beakColor;
+                ctx.beginPath();
+                ctx.moveTo(12, 0);
+                ctx.lineTo(25, 0);
+                ctx.lineTo(12, 6);
+                ctx.fill();
+
+                // Simple wing
+                const wingY = 5 + Math.sin(frames * 0.2) * 3;
+                ctx.fillStyle = mode.bird.wingColor;
+                ctx.beginPath();
+                ctx.ellipse(-5, wingY, 8, 5, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.restore();
+            },
+
+            update: function() {
+                const mode = gameModes[currentMode];
+                
+                this.rotation = Math.min(Math.max(this.velocity * 2, -25), 25);
+                
+                // Collision boundaries
+                if (mode.collision === 'very_forgiving') {
+                    if (this.y + this.radius > canvas.height - CONSTANTS.GROUND_HEIGHT) {
+                        this.y = canvas.height - CONSTANTS.GROUND_HEIGHT - this.radius;
+                        this.velocity = 0;
+                    }
+                    if (this.y - this.radius < 0) {
+                        this.y = this.radius;
+                        this.velocity = 0;
+                    }
+                } else if (mode.collision === 'forgiving') {
+                    if (this.y + this.radius > canvas.height - CONSTANTS.GROUND_HEIGHT) {
+                        gameOver();
+                        return;
+                    }
+                    if (this.y - this.radius < 0) {
+                        this.y = this.radius;
+                        this.velocity = 0;
+                    }
+                } else {
+                    if (this.y + this.radius >= canvas.height - CONSTANTS.GROUND_HEIGHT) {
+                        gameOver();
+                        return;
+                    }
+                    if (this.y - this.radius <= 0) {
+                        gameOver();
+                        return;
+                    }
+                }
+
+                this.velocity += this.gravity;
+                this.y += this.velocity;
+            },
+
+            flap: function() {
+                this.velocity = this.jump;
+                createSparkle(this.x, this.y);
+
+                // Simple particles
+                for (let i = 0; i < 3; i++) {
+                    particles.push({
+                        x: this.x - 8,
+                        y: this.y + 3,
+                        vx: -1 - Math.random() * 2,
+                        vy: -0.5 + Math.random(),
+                        life: 20,
+                        color: CONSTANTS.COLORS[Math.floor(Math.random() * CONSTANTS.COLORS.length)],
+                        size: Math.random() * 2 + 1
+                    });
+                }
+            },
+
+            reset: function() {
+                this.y = canvas.height / 2 - 10;
+                this.velocity = 0;
+                this.rotation = 0;
+            },
+
+            setMode: function(mode) {
+                const config = gameModes[mode];
+                this.radius = config.bird.radius;
+                this.gravity = config.bird.gravity;
+                this.jump = config.bird.jump;
+            }
+        };
+
+        // Fixed PIPES OBJECT with better, less repetitive generation
+        const pipes = {
+            position: [],
+            gap: 200,
+            maxYPos: -100,
+            dx: 1.5,
+            width: 70,
+            minFrequency: 120,
+            maxFrequency: 180,
+            lastPipeTime: 0,
+
+            draw: function() {
+                const mode = gameModes[currentMode];
+
+                for (let i = 0; i < this.position.length; i++) {
+                    let p = this.position[i];
+
+                    // Pipe body
+                    ctx.fillStyle = mode.pipes.color;
+                    ctx.fillRect(p.x, p.y, p.width, p.height);
+                    ctx.fillRect(p.x, p.y + p.height + this.gap, p.width, canvas.height);
+
+                    // Pipe caps
+                    ctx.fillStyle = mode.pipes.capColor;
+                    ctx.fillRect(p.x - 5, p.y + p.height - 15, p.width + 10, 15);
+                    ctx.fillRect(p.x - 5, p.y + p.height + this.gap, p.width + 10, 15);
+                }
+            },
+
+            update: function() {
+                const mode = gameModes[currentMode];
+
+                // Improved pipe generation with variable timing
+                pipeCounter++;
+                const currentFrequency = mode.pipes.minFrequency + Math.random() * (mode.pipes.maxFrequency - mode.pipes.minFrequency);
+                
+                if (pipeCounter >= currentFrequency) {
+                    let pipeY;
+                    if (mode.collision === 'strict') {
+                        pipeY = this.maxYPos * (Math.random() + 1.3);
+                        pipeY = Math.max(pipeY, -canvas.height + this.gap + 120);
+                        pipeY = Math.min(pipeY, -60);
+                    } else {
+                        pipeY = this.maxYPos * (Math.random() + 1.1);
+                    }
+                    
+                    // Add some variety to pipe heights
+                    const pipeHeight = 300 + (Math.random() * 100 - 50);
+                    
+                    this.position.push({
+                        x: canvas.width,
+                        y: pipeY,
+                        width: this.width,
+                        height: pipeHeight
+                    });
+                    
+                    pipeCounter = 0;
+                    this.lastPipeTime = frames;
+                }
+
+                for (let i = 0; i < this.position.length; i++) {
+                    let p = this.position[i];
+
+                    p.x -= this.dx;
+
+                    if (p.x + p.width <= 0) {
+                        this.position.splice(i, 1);
+                        i--;
+                        score++;
+                        scoreDisplay.textContent = score;
+
+                        scoreDisplay.style.transform = 'scale(1.3)';
+                        setTimeout(() => {
+                            scoreDisplay.style.transform = 'scale(1)';
+                        }, CONSTANTS.SCORE_ANIMATION_DURATION);
+
+                        if (currentMode === 'extreme' && score === 10 && !specialMessageShown) {
+                            specialMessage.style.display = 'block';
+                            specialMessageShown = true;
+                            gameRunning = false;
+                            createParticles(30);
+                            showAchievement('🏆 EXTREME MASTER! ⚡');
+                        }
+
+                        if (score === 25) {
+                            showAchievement('🎯 25 POINTS! LEGEND! 🌟');
+                        }
+
+                        if (score === 50) {
+                            showAchievement('👑 50 POINTS! GOD MODE! ✨');
+                        }
+
+                        // Increase difficulty with score
+                        if (mode.speedIncrease) {
+                            if (score % 5 === 0 && this.dx < 6) {
+                                this.dx += 0.2;
+                            }
+                            if (score % 8 === 0 && this.gap > 80) {
+                                this.gap -= 2;
+                            }
+                            if (score % 10 === 0 && mode.pipes.minFrequency > 40) {
+                                mode.pipes.minFrequency -= 2;
+                                mode.pipes.maxFrequency -= 2;
+                            }
+                        }
+                    }
+
+                    // Enhanced collision detection for easy mode
+                    if (mode.collision === 'very_forgiving') {
+                        // Very forgiving - ignore 15px of pipe edges
+                        if (bird.x + bird.radius > p.x + 15 &&
+                            bird.x - bird.radius < p.x + p.width - 15 &&
+                            (bird.y - bird.radius < p.y + p.height + 15 ||
+                             bird.y + bird.radius > p.y + p.height + this.gap - 15)) {
+                            gameOver();
+                        }
+                    } else if (mode.collision === 'forgiving') {
+                        // Forgiving - ignore 8px of pipe edges
+                        if (bird.x + bird.radius > p.x + 8 &&
+                            bird.x - bird.radius < p.x + p.width - 8 &&
+                            (bird.y - bird.radius < p.y + p.height + 8 ||
+                             bird.y + bird.radius > p.y + p.height + this.gap - 8)) {
+                            gameOver();
+                        }
+                    } else {
+                        // Strict collision
+                        if (bird.x + bird.radius > p.x &&
+                            bird.x - bird.radius < p.x + p.width &&
+                            (bird.y - bird.radius < p.y + p.height ||
+                             bird.y + bird.radius > p.y + p.height + this.gap)) {
+                            createSparkle(bird.x, bird.y);
+                            gameOver();
+                        }
+                    }
+                }
+            },
+
+            reset: function() {
+                this.position = [];
+                const mode = gameModes[currentMode];
+                this.dx = mode.pipes.dx;
+                this.gap = mode.pipes.gap;
+                this.minFrequency = mode.pipes.minFrequency;
+                this.maxFrequency = mode.pipes.maxFrequency;
+                pipeCounter = 0;
+            },
+
+            setMode: function(mode) {
+                const config = gameModes[mode];
+                this.gap = config.pipes.gap;
+                this.maxYPos = config.pipes.maxYPos;
+                this.dx = config.pipes.dx;
+                this.width = config.pipes.width;
+                this.minFrequency = config.pipes.minFrequency;
+                this.maxFrequency = config.pipes.maxFrequency;
+            }
+        };
+
+        // Simplified BACKGROUND OBJECT
+        const background = {
+            draw: function() {
+                const mode = gameModes[currentMode];
+
+                // Simple sky gradient
+                const skyGradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+                skyGradient.addColorStop(0, mode.background.skyColor);
+                skyGradient.addColorStop(1, darkenColor(mode.background.skyColor, 20));
+                ctx.fillStyle = skyGradient;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                // Simple ground
+                ctx.fillStyle = mode.background.groundColor;
+                ctx.fillRect(0, canvas.height - CONSTANTS.GROUND_HEIGHT, canvas.width, CONSTANTS.GROUND_HEIGHT);
+            }
+        };
+
+        // Simplified PARTICLE SYSTEM
+        function updateParticles() {
+            // Update particles
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.08;
+                p.life--;
+
+                if (p.life <= 0 || particles.length > CONSTANTS.MAX_PARTICLES) {
+                    particles.splice(i, 1);
+                }
+            }
+
+            // Update sparks
+            for (let i = sparks.length - 1; i >= 0; i--) {
+                const s = sparks[i];
+                s.x += Math.cos(s.angle) * s.speed;
+                s.y += Math.sin(s.angle) * s.speed;
+                s.life--;
+
+                if (s.life <= 0) {
+                    sparks.splice(i, 1);
+                }
+            }
+        }
+
+        function drawParticles() {
+            // Draw particles
+            for (const p of particles) {
+                ctx.globalAlpha = p.life / 20;
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Draw sparks
+            for (const s of sparks) {
+                ctx.globalAlpha = s.life / 25;
+                ctx.fillStyle = s.color;
+                ctx.beginPath();
+                ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            ctx.globalAlpha = 1;
+        }
+
+        // Enhanced GAME FUNCTIONS
+        function draw() {
+            background.draw();
+            pipes.draw();
+            bird.draw();
+            drawParticles();
+        }
+
+        function update() {
+            bird.update();
+            pipes.update();
+            updateParticles();
+        }
+
+        function gameOver() {
+            gameRunning = false;
+            finalScoreDisplay.innerHTML = `🎯 Score: ${score} ${score >= 25 ? '🌟' : score >= 10 ? '✨' : '🎮'}`;
+            
+            createParticles(20);
+
+            if (score > highScores[currentMode]) {
+                highScores[currentMode] = score;
+                highScoreDisplay.textContent = `🏆 High Score: ${score} ✨`;
+                saveHighScores();
+                createParticles(40);
+                showAchievement('🎉 NEW HIGH SCORE! 🏆');
+            }
+
+            gameOverScreen.style.display = 'block';
+            currentModeDisplay.style.display = 'none';
+            highScoreDisplay.style.display = 'none';
+            watermark.style.display = 'none';
+            scoreDisplay.style.display = 'none';
+        }
+
+        function resetGame() {
+            score = 0;
+            frames = 0;
+            particles = [];
+            sparks = [];
+            scoreDisplay.textContent = '0';
+            bird.reset();
+            pipes.reset();
+            gameOverScreen.style.display = 'none';
+            specialMessageShown = false;
+        }
+
+        // FIXED: Hide game mode text during gameplay
+        function startGame() {
+            gameRunning = true;
+            startScreen.style.display = 'none';
+            currentModeDisplay.style.display = 'none'; // HIDDEN DURING GAMEPLAY
+            highScoreDisplay.style.display = 'block';
+            highScoreDisplay.textContent = `🏆 High Score: ${highScores[currentMode]}`;
+            watermark.style.display = 'none';
+            scoreDisplay.style.display = 'block';
+
+            resetGame();
+        }
+
+        function setGameMode(mode) {
+            currentMode = mode;
+            const modeConfig = gameModes[mode];
+
+            if (mode === 'easy') {
+                modeTitle.innerHTML = `The Flapper - Easy ${modeConfig.emoji}`;
+                difficultyBadge.style.display = 'none';
+                modeDescription.textContent = '✨ Forgiving mode for beginners! 🌱';
+                currentModeDisplay.innerHTML = `😊 Easy Mode ${modeConfig.emoji}`;
+                currentModeDisplay.style.background = 'linear-gradient(135deg, rgba(46, 204, 113, 0.8), rgba(39, 174, 96, 0.8))';
+                highScoreDisplay.style.background = 'linear-gradient(135deg, rgba(46, 204, 113, 0.8), rgba(39, 174, 96, 0.8))';
+            } else if (mode === 'normal') {
+                modeTitle.innerHTML = `The Flapper - Normal ${modeConfig.emoji}`;
+                difficultyBadge.style.display = 'none';
+                modeDescription.textContent = '⚡ Classic flapper experience! 🎯';
+                currentModeDisplay.innerHTML = `🎮 Normal Mode ${modeConfig.emoji}`;
+                currentModeDisplay.style.background = 'linear-gradient(135deg, rgba(52, 152, 219, 0.8), rgba(41, 128, 185, 0.8))';
+                highScoreDisplay.style.background = 'linear-gradient(135deg, rgba(52, 152, 219, 0.8), rgba(41, 128, 185, 0.8))';
+            } else {
+                modeTitle.innerHTML = `The Flapper - Extreme ${modeConfig.emoji}`;
+                difficultyBadge.style.display = 'inline-block';
+                modeDescription.textContent = '💀 One wrong move and you\'re done! ⚡';
+                currentModeDisplay.innerHTML = `🔥 Extreme Mode ${modeConfig.emoji}`;
+                currentModeDisplay.style.background = 'linear-gradient(135deg, rgba(231, 76, 60, 0.8), rgba(192, 57, 43, 0.8))';
+                highScoreDisplay.style.background = 'linear-gradient(135deg, rgba(231, 76, 60, 0.8), rgba(192, 57, 43, 0.8))';
+            }
+
+            bird.setMode(mode);
+            pipes.setMode(mode);
+
+            modeSelection.style.display = 'none';
+            startScreen.style.display = 'block';
+        }
+
+        function gameLoop(currentTime = 0) {
+            if (currentTime - lastFrameTime >= 1000 / CONSTANTS.FRAME_RATE) {
+                if (gameRunning) {
+                    update();
+                    draw();
+                    frames++;
+                }
+                lastFrameTime = currentTime;
+            }
+            requestAnimationFrame(gameLoop);
+        }
+
+        // Utility functions
+        function darkenColor(color, percent) {
+            let num = parseInt(color.replace("#", ""), 16);
+            let amt = Math.round(2.55 * percent);
+            let R = (num >> 16) - amt;
+            let G = (num >> 8 & 0x00FF) - amt;
+            let B = (num & 0x0000FF) - amt;
+            return "#" + (
+                0x1000000 +
+                (R < 255 ? R < 1 ? 0 : R : 255) * 0x10000 +
+                (G < 255 ? G < 1 ? 0 : G : 255) * 0x100 +
+                (B < 255 ? B < 1 ? 0 : B : 255)
+            ).toString(16).slice(1);
+        }
+
+        // Enhanced EVENT LISTENERS with better touch handling
+        let lastTouchTime = 0;
+        
+        document.addEventListener('keydown', function(e) {
+            if (e.code === 'Space' || e.code === 'ArrowUp') {
+                e.preventDefault();
+                if (gameRunning) {
+                    bird.flap();
+                } else if (startScreen.style.display !== 'none') {
+                    startGame();
+                }
+            }
+
+            if (e.code === 'Escape') {
+                if (creditsModal.style.display === 'flex') {
+                    closeCreditsModal();
+                }
+            }
+        });
+
+        // Improved touch handling
+        canvas.addEventListener('touchstart', function(e) {
+            e.preventDefault();
+            const currentTime = Date.now();
+            if (currentTime - lastTouchTime < 300) return;
+            lastTouchTime = currentTime;
+            
+            if (gameRunning) {
+                bird.flap();
+            } else if (startScreen.style.display !== 'none') {
+                startGame();
+            }
+        }, { passive: false });
+
+        canvas.addEventListener('click', function(e) {
+            if (gameRunning) {
+                bird.flap();
+            } else if (startScreen.style.display !== 'none') {
+                startGame();
+            }
+        });
+
+        // Game control buttons
+        startBtn.addEventListener('click', startGame);
+        restartBtn.addEventListener('click', startGame);
+
+        easyBtn.addEventListener('click', function() { 
+            setGameMode('easy'); 
+            createParticles(15);
+        });
+        normalBtn.addEventListener('click', function() { 
+            setGameMode('normal'); 
+            createParticles(15);
+        });
+        extremeBtn.addEventListener('click', function() { 
+            setGameMode('extreme'); 
+            createParticles(20);
+        });
+
+        backBtn.addEventListener('click', function() {
+            startScreen.style.display = 'none';
+            modeSelection.style.display = 'block';
+            watermark.style.display = 'none';
+        });
+
+        menuBtn.addEventListener('click', function() {
+            gameOverScreen.style.display = 'none';
+            modeSelection.style.display = 'block';
+            watermark.style.display = 'none';
+            scoreDisplay.style.display = 'none';
+        });
+
+        closeMessage.addEventListener('click', function() {
+            specialMessage.style.display = 'none';
+            gameRunning = true;
+        });
+
+        // Enhanced CREDITS EVENT LISTENERS
+        if(globalCreditsBtn) globalCreditsBtn.addEventListener('click', openCredits);
+        if(closeCredits) closeCredits.addEventListener('click', closeCreditsModal);
+        if(creditsModal) creditsModal.addEventListener('click', function(e){ 
+            if(e.target && e.target.classList && e.target.classList.contains('overlay')) closeCreditsModal(); 
+        });
+
+        // Cube control buttons
+        if(btnRxPlus) btnRxPlus.addEventListener('click', ()=> rotateBy(15, 0));
+        if(btnRxMinus) btnRxMinus.addEventListener('click', ()=> rotateBy(-15, 0));
+        if(btnRyPlus) btnRyPlus.addEventListener('click', ()=> rotateBy(0, 15));
+        if(btnRyMinus) btnRyMinus.addEventListener('click', ()=> rotateBy(0, -15));
+        if(btnReset) btnReset.addEventListener('click', ()=> { 
+            rotX = 20; 
+            rotY = 20; 
+            applyTransform(); 
+            creditsInfo.textContent = '🎯 Click any face to swap with reserve member ✨'; 
+            document.querySelectorAll('.team-member').forEach(m => m.classList.remove('active'));
+        });
+
+        // Enhanced DONATION EVENT LISTENERS
+        if(donationMenuBtn) donationMenuBtn.addEventListener('click', openDonationLink);
+        if(donationStartBtn) donationStartBtn.addEventListener('click', openDonationLink);
+        if(donationGameoverBtn) donationGameoverBtn.addEventListener('click', openDonationLink);
+        if(donationCreditsBtn) donationCreditsBtn.addEventListener('click', openDonationLink);
+
+        // Hide loading screen after 2 seconds
+        setTimeout(() => {
+            loadingScreen.style.animation = 'fadeOut 1s ease forwards';
+            setTimeout(() => {
+                loadingScreen.style.display = 'none';
+            }, 1000);
+        }, 2000);
+
+        // Initialize floating emojis animation
+        document.querySelectorAll('.floating-emoji').forEach((emoji, i) => {
+            emoji.style.animationDelay = `${i * 0.5}s`;
+        });
+
+        // Initialize game - mode selection is already displayed
+        gameLoop();
+    </script>
+</body>
+</html>
