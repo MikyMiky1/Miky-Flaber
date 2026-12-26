@@ -1152,10 +1152,13 @@
         }
         .instructions p { font-family: "JetBrains Mono", ui-monospace, monospace !important; font-size: 12px !important; color: #cfc4d4 !important; }
 
+        /* the game hides this screen with an inline display:none, so the
+           layout must not force it visible: it applies only while the screen
+           is not hidden, and the game's own display:block/none wins */
+        #mode-selection:not([style*="display: none"]) { display: flex !important; }
         #mode-selection {
             position: absolute !important;
             inset: 0 !important;
-            display: flex !important;
             flex-direction: column !important;
             align-items: center !important;
             justify-content: center !important;
